@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include <Windows.h>
+#include <windows.h>
 
 #include "imgui/imgui.h"
 #include "log.h"

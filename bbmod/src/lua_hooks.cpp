@@ -1,6 +1,6 @@
 #include "lua_hooks.h"
 
-#include <Windows.h>
+#include <windows.h>
 
 #include "sol.hpp"
 #include "luastate.h"

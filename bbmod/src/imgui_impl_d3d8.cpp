@@ -286,7 +286,7 @@ void ImGui_ImplD3D8_RenderDrawLists(ImDrawData* draw_data)
     // Setup render state: fixed-pipeline, alpha-blending, no face culling, no depth testing
     g_device->GetDepthStencilSurface(&realDepthStencilBuffer);
     g_device->SetRenderTarget(nullptr, g_DepthBuffer);
-    g_device->SetPixelShader(NULL);
+    g_device->SetPixelShader(0);
     g_device->SetVertexShader(D3DFVF_CUSTOMVERTEX);
     g_device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     g_device->SetRenderState(D3DRS_LIGHTING, false);

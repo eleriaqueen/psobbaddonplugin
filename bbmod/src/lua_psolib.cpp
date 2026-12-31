@@ -382,7 +382,7 @@ static sol::table psolualib_list_addons() {
     return ret;
 }
 
-wchar_t *themeElements[ImGuiCol_COUNT]
+const wchar_t *themeElements[ImGuiCol_COUNT]
 {
     L"Text",
     L"TextDisabled",
@@ -434,7 +434,7 @@ void loadCustomTheme()
     int ret;
     int i;
     float s = 1.0f / 255.0f;
-    wchar_t *themeFile = L"addons\\theme.ini";
+    const wchar_t *themeFile = L"addons\\theme.ini";
     const ImGuiIO default_io;
     const ImGuiStyle default_style;
 

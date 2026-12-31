@@ -24,13 +24,21 @@ To build the plugin dll, use Visual Studio 2015.
 
 ### Linux with MinGW
 
-The MinGW build cross-compiles a 32-bit Windows DLL on Linux. From this
-directory, run:
+The MinGW build cross-compiles a 32-bit Windows DLL on Linux. The default build
+is a debug build with no optimization and debug symbols. From this directory,
+run:
 
     make
 
 The build uses the MinGW-compatible LuaJIT and MinHook archives in `libs/mingw`
-and writes `build/dinput8.dll`. Copy that DLL to your PSOBB directory.
+and writes `build/debug/dinput8.dll`. Copy that DLL to your PSOBB directory.
+
+For an optimized release build, run:
+
+    make release
+
+This writes `build/release/dinput8.dll`. Release and debug builds use separate
+object files.
 
 On Debian/Ubuntu, install the prerequisites with:
 

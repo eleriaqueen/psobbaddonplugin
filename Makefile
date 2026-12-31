@@ -6,8 +6,8 @@ OBJ_DIR := $(BUILD_DIR)/obj
 DLL := $(BUILD_DIR)/dinput8.dll
 RESOURCE := $(OBJ_DIR)/version.o
 
-LUAJIT_LIB := libs/libluajit-mingw.a
-MINHOOK_LIB := libs/libMinHook-mingw.a
+LUAJIT_LIB := libs/mingw/libluajit-mingw.a
+MINHOOK_LIB := libs/mingw/libMinHook-mingw.a
 
 SOURCES := $(wildcard bbmod/src/*.cpp) $(wildcard bbmod/src/imgui/*.cpp)
 OBJECTS := $(patsubst bbmod/src/%.cpp,$(OBJ_DIR)/%.o,$(SOURCES))

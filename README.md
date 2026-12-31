@@ -29,7 +29,7 @@ directory, run:
 
     make
 
-The build uses the MinGW-compatible LuaJIT and MinHook archives in `libs`
+The build uses the MinGW-compatible LuaJIT and MinHook archives in `libs/mingw`
 and writes `build/dinput8.dll`. Copy that DLL to your PSOBB directory.
 
 On Debian/Ubuntu, install the prerequisites with:

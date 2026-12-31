@@ -22,6 +22,26 @@ To test the lua code, install luacheck and busted from luarocks and
 
 To build the plugin dll, use Visual Studio 2015.
 
+### Linux with MinGW
+
+The MinGW build cross-compiles a 32-bit Windows DLL on Linux. From this
+directory, run:
+
+    make
+
+The build uses the MinGW-compatible LuaJIT and MinHook archives in `libs`
+and writes `build/dinput8.dll`. Copy that DLL to your PSOBB directory.
+
+On Debian/Ubuntu, install the prerequisites with:
+
+    sudo apt install build-essential g++-mingw-w64-i686 libc-bin
+
+On Arch Linux, install the prerequisites with:
+
+    sudo pacman -S base-devel mingw-w64-gcc glibc
+
+If your tools use a different prefix, set `CROSS_PREFIX`.
+
 ## Usage
 
 Press the \` key to open the Main Menu of the addon.

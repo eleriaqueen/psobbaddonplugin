@@ -78,7 +78,7 @@ void Initialize() {
     MH_Initialize();
 
     if (DO_HOOKS) {
-        MH_CreateHook((void*)PSOBB_INITD3D, PSOBB_InitD3D, (void**)(&oPSOBB_InitD3D));
+        MH_CreateHook((void*)PSOBB_INITD3D, (void*)PSOBB_InitD3D, (void**)(&oPSOBB_InitD3D));
         MH_EnableHook((void*)PSOBB_INITD3D);
     }
 

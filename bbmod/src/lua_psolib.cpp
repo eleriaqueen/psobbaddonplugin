@@ -1,6 +1,8 @@
 #include "lua_psolib.h"
 
 #include <windows.h>
+#include <cstdint>
+#include <cstring>
 #include "sol.hpp"
 
 #include "lua_hooks.h"
@@ -48,6 +50,40 @@ static int wrap_exceptions(lua_State *L, lua_CFunction f) {
     return lua_error(L);  // Rethrow as a Lua error.
 }
 
+#ifdef __MINGW32__
+static bool psolua_is_readable(const void* address, size_t count) {
+    if (count == 0)
+        return true;
+
+    const uintptr_t start = (uintptr_t)address;
+    if (start > UINTPTR_MAX - (count - 1))
+        return false;
+
+    const uintptr_t end = start + count;
+    uintptr_t current = start;
+    while (current < end) {
+        MEMORY_BASIC_INFORMATION info;
+        if (VirtualQuery((const void*)current, &info, sizeof(info)) == 0)
+            return false;
+
+        const DWORD readable = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY |
+            PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+        if (info.State != MEM_COMMIT || (info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) ||
+            !(info.Protect & readable))
+            return false;
+
+        const uintptr_t region_start = (uintptr_t)info.BaseAddress;
+        if (info.RegionSize > UINTPTR_MAX - region_start)
+            return false;
+        const uintptr_t region_end = region_start + info.RegionSize;
+        if (region_end <= current)
+            return false;
+        current = region_end < end ? region_end : end;
+    }
+    return true;
+}
+#endif
+
 static errno_t psolualib_memcpy_s(void* dest, size_t destSize, const void* src, size_t count) {
     // According to MSDN, these cases will cause invalid parameter handler to abort the application
     // See: https://docs.microsoft.com/en-us/cpp/c-runtime-library/reference/memcpy-s-wmemcpy-s?view=vs-2019#remarks
@@ -55,8 +91,17 @@ static errno_t psolualib_memcpy_s(void* dest, size_t destSize, const void* src, 
         throw "memcpy_s error";
     if (destSize < count)
         throw "memcpy_s error";
+#ifdef __MINGW32__
+    if (count > 0) {
+        if (!psolua_is_readable(src, count))
+            throw "memcpy_s error";
+        std::memcpy(dest, src, count);
+    }
+    return 0;
+#else
     __try { return memcpy_s(dest, destSize, src, count); }
     __except (EXCEPTION_EXECUTE_HANDLER) { throw "memcpy_s error"; }
+#endif
 }
 
 std::string psolualib_error_handler(std::string msg) {
@@ -113,19 +158,27 @@ template <typename T> std::function<T(int)> read_t(void) {
 }
 
 void psolua_store_fpu_state(struct FPUSTATE& fpustate) {
+#ifdef __MINGW32__
+    __asm__ volatile("fsave %0" : "=m"(fpustate.state) : : "memory");
+#else
     char* state = fpustate.state;
     __asm {
         mov ebx, state
         fsave [ebx]
     }
+#endif
 }
 
 void psolua_restore_fpu_state(struct FPUSTATE& fpustate) {
+#ifdef __MINGW32__
+    __asm__ volatile("frstor %0" : : "m"(fpustate.state) : "memory");
+#else
     char* state = fpustate.state;
     __asm {
         mov ebx, state
         frstor [ebx]
     }
+#endif
 }
 
 void play_sound(std::string soundPath) {
@@ -248,6 +301,14 @@ static std::string psolualib_read_cstr(int memory_address, int len) {
 
 static char *psolualib_read_wstr_SEH(int memory_address, int len, char *buf, int buf_len)
 {
+#ifdef __MINGW32__
+    if (len <= 0 || (size_t)len > UINTPTR_MAX / sizeof(wchar_t) ||
+        !psolua_is_readable((const void*)memory_address, (size_t)len * sizeof(wchar_t)))
+        throw "WideCharToMultiByte error";
+    if (!WideCharToMultiByte(CP_UTF8, 0, (LPCWCH)memory_address, len, buf, buf_len, nullptr, nullptr)) {
+        throw "invalid utf-16 string";
+    }
+#else
     __try {
         if (!WideCharToMultiByte(CP_UTF8, 0, (LPCWCH)memory_address, len, buf, buf_len, nullptr, nullptr)) {
             throw "invalid utf-16 string";
@@ -256,6 +317,7 @@ static char *psolualib_read_wstr_SEH(int memory_address, int len, char *buf, int
     __except (EXCEPTION_EXECUTE_HANDLER) {
         throw "WideCharToMultiByte error";
     }
+#endif
     return buf;
 }
 
